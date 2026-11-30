@@ -1,0 +1,159 @@
+{
+  "application": "Datacentre CX Lite",
+  "version": "0.4.0",
+  "note": "Example starter data only. Checklist requirements are illustrative and are not an official standard.",
+  "projects": [
+    {
+      "id": "p1",
+      "name": "DC Helsinki – Phase 1",
+      "location": "Helsinki, Finland",
+      "status": "In Progress",
+      "progress": 68
+    },
+    {
+      "id": "p2",
+      "name": "DC Espoo – Expansion",
+      "location": "Espoo, Finland",
+      "status": "Planning",
+      "progress": 12
+    },
+    {
+      "id": "p3",
+      "name": "DC Dublin – Building A",
+      "location": "Dublin, Ireland",
+      "status": "In Progress",
+      "progress": 44
+    }
+  ],
+  "selectedId": "p1",
+  "locations": [
+    {
+      "id": "bld-a",
+      "projectId": "p1",
+      "type": "building",
+      "parentId": null,
+      "name": "Building A",
+      "reference": "BLD-A",
+      "purpose": "Data Centre",
+      "notes": "Main data centre building."
+    },
+    {
+      "id": "blk-a1",
+      "projectId": "p1",
+      "type": "block",
+      "parentId": "bld-a",
+      "name": "Block A1",
+      "reference": "A1",
+      "purpose": "Main technical block",
+      "notes": "Primary technical block."
+    },
+    {
+      "id": "blk-a2",
+      "projectId": "p1",
+      "type": "block",
+      "parentId": "bld-a",
+      "name": "Block A2",
+      "reference": "A2",
+      "purpose": "Support block",
+      "notes": ""
+    },
+    {
+      "id": "fl-b1",
+      "projectId": "p1",
+      "type": "floor",
+      "parentId": "blk-a1",
+      "name": "Basement 1",
+      "reference": "B1",
+      "level": -1,
+      "purpose": "Basement",
+      "notes": ""
+    },
+    {
+      "id": "fl-l00",
+      "projectId": "p1",
+      "type": "floor",
+      "parentId": "blk-a1",
+      "name": "Ground Floor",
+      "reference": "L00",
+      "level": 0,
+      "purpose": "Standard floor",
+      "notes": ""
+    },
+    {
+      "id": "fl-l01",
+      "projectId": "p1",
+      "type": "floor",
+      "parentId": "blk-a1",
+      "name": "Level 1",
+      "reference": "L01",
+      "level": 1,
+      "purpose": "Standard floor",
+      "notes": ""
+    },
+    {
+      "id": "fl-rf",
+      "projectId": "p1",
+      "type": "floor",
+      "parentId": "blk-a1",
+      "name": "Roof",
+      "reference": "RF",
+      "purpose": "Roof / Plant",
+      "notes": ""
+    },
+    {
+      "id": "rm-ups",
+      "projectId": "p1",
+      "type": "room",
+      "parentId": "fl-b1",
+      "name": "UPS Room 01",
+      "reference": "UPS-01",
+      "purpose": "Electrical Room",
+      "area": 85,
+      "notes": "UPS equipment and associated electrical distribution."
+    },
+    {
+      "id": "rm-elec",
+      "projectId": "p1",
+      "type": "room",
+      "parentId": "fl-l00",
+      "name": "Electrical Room 01",
+      "reference": "ELEC-01",
+      "purpose": "Electrical Room",
+      "area": 42,
+      "notes": "Main electrical room."
+    },
+    {
+      "id": "rm-data",
+      "projectId": "p1",
+      "type": "room",
+      "parentId": "fl-l01",
+      "name": "Data Hall A",
+      "reference": "DH-A",
+      "purpose": "Data Hall",
+      "area": 650,
+      "notes": "Primary data hall."
+    }
+  ],
+  "checklistTemplates": [
+    {
+      "id": "tpl-l1-installation",
+      "name": "L1 – Installation Verification",
+      "level": "L1",
+      "system": "General",
+      "source": "Datacentre CX",
+      "reference": "Demonstration starter template",
+      "revision": 1,
+      "items": [
+        "Equipment installed in the designated location",
+        "Equipment identification label fitted and legible",
+        "Manufacturer documentation available",
+        "Installation visually inspected",
+        "Physical installation matches approved documentation",
+        "Required access and maintenance clearances available",
+        "Installation documentation recorded",
+        "Outstanding installation issues recorded"
+      ]
+    }
+  ],
+  "checklists": []
+}
