@@ -25,7 +25,8 @@ button{cursor:pointer}
 .app{display:flex;min-height:100vh}
 .sidebar{width:245px;background:var(--nav);color:white;padding:25px 16px;display:flex;flex-direction:column;flex-shrink:0}
 .brand{display:flex;align-items:center;gap:12px;padding:0 10px 30px}
-.brand-icon{width:40px;height:40px;border-radius:11px;background:#29446a;display:grid;place-items:center;font-size:21px;font-weight:800}
+.brand-icon{width:48px;height:40px;flex:0 0 48px;padding:4px;border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.brand-icon img{display:block;width:100%;height:100%;object-fit:contain}
 .brand strong{font-size:14px;letter-spacing:1px}
 .brand small{display:block;color:#93a8c3;margin-top:4px}
 .nav-label{color:#7186a3;font-size:10px;font-weight:700;letter-spacing:1.4px;padding:15px 12px 9px}
@@ -180,7 +181,7 @@ tr:last-child td{border:0}
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"><div class="brand-icon">CX</div><div><strong>DATACENTRE CX</strong><small>LITE · COMMISSIONING · v0.4.0</small></div></div>
+ <div class="brand"><div class="brand-icon"><img src="assets/hml-logo-vector.svg" alt="HML logo"></div><div><strong>DATACENTRE CX</strong><small>LITE · COMMISSIONING · v0.5.0</small></div></div>
  <div class="nav-label">WORKSPACE</div>
  <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Overview</button>
  <button class="nav-item" data-page="projects"><span class="nav-icon">▣</span>Projects</button>
@@ -193,7 +194,7 @@ tr:last-child td{border:0}
  <button class="nav-item" data-page="reports"><span class="nav-icon">▤</span>Reports</button>
  <div class="nav-label">SYSTEM</div>
  <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Data & Settings</button>
- <div class="sidebar-bottom">Datacentre CX Lite<br>Standalone · v0.2.0</div>
+ <div class="sidebar-bottom">Datacentre CX Lite<br>Standalone · v0.5.0</div>
 </aside>
 <main class="main">
 <header class="topbar">
@@ -284,7 +285,11 @@ tr:last-child td{border:0}
 </section>
 <section id="testing" class="page-view"><h1>Testing</h1><p class="subtitle">Test procedures, results and verification.</p><div class="card" style="margin-top:24px"><h2>Testing module</h2><p class="subtitle">Planned: test sheets, measured values, pass/fail results and witness records.</p></div></section>
 <section id="issues" class="page-view"><h1>Issues & Actions</h1><p class="subtitle">Defects, snags and corrective actions.</p><div class="card" style="margin-top:24px"><h2>Issue management</h2><p class="subtitle">Planned: issue ownership, priority, due dates, status and closure verification.</p></div></section>
-<section id="evidence" class="page-view"><h1>Evidence</h1><p class="subtitle">A central place for commissioning evidence.</p><div class="card" style="margin-top:24px"><h2>Evidence library</h2><p class="subtitle">Planned: photos, documents, test sheets and links to equipment and checklist records.</p></div></section>
+<section id="evidence" class="page-view">
+ <div class="page-heading"><div><h1>Evidence Library</h1><p class="subtitle">Register evidence references and connect them to project checklists and locations.</p></div><button class="primary" onclick="openEvidenceEditor()">＋ Add evidence</button></div>
+ <div class="checklist-stats" id="evidenceStats"></div>
+ <div class="card"><div class="checklist-filters"><input class="search" id="evidenceSearch" placeholder="Search evidence…"><select class="search" id="evidenceTypeFilter"><option value="">All types</option><option>Photo</option><option>Document</option><option>Test sheet</option><option>Certificate</option><option>Other</option></select></div><div class="table-wrap" style="border:0"><table><thead><tr><th>Evidence</th><th>Type</th><th>Linked record</th><th>Added</th><th>Reference</th><th></th></tr></thead><tbody id="evidenceTableBody"></tbody></table></div></div>
+</section>
 <section id="reports" class="page-view"><h1>Reports</h1><p class="subtitle">Project progress and handover reporting.</p><div class="card" style="margin-top:24px"><h2>Reporting module</h2><p class="subtitle">Planned: progress reports, outstanding actions, test summaries and handover packages.</p></div></section>
 <section id="settings" class="page-view">
  <h1>Data & Settings</h1><p class="subtitle">Manage local data and application preferences.</p>
@@ -294,6 +299,15 @@ tr:last-child td{border:0}
  </div>
 </section>
 </div>
+
+<div id="evidenceBackdrop" class="modal-backdrop hidden"><form class="modal" id="evidenceForm"><h2 id="evidenceModalTitle">Add evidence</h2>
+ <div class="field"><label for="evTitle">Title *</label><input id="evTitle" required placeholder="e.g. UPS nameplate photo"></div>
+ <div class="field"><label for="evType">Type</label><select id="evType"><option>Photo</option><option>Document</option><option>Test sheet</option><option>Certificate</option><option>Other</option></select></div>
+ <div class="field"><label for="evLink">Link to checklist</label><select id="evLink"><option value="">No checklist linked</option></select></div>
+ <div class="field"><label for="evReference">File name, URL or document reference</label><input id="evReference" placeholder="e.g. UPS-01-nameplate.jpg"></div>
+ <div class="field"><label for="evNotes">Notes</label><textarea id="evNotes" placeholder="Context, revision or capture details…"></textarea></div>
+ <div class="modal-actions"><button type="button" class="secondary" onclick="closeEvidenceEditor()">Cancel</button><button class="primary">Save evidence</button></div>
+</form></div>
 </main>
 </div>
 
@@ -375,6 +389,8 @@ if(!Array.isArray(locations)){
 let selectedLocationId=null;
 let expanded=new Set();
 let searchTerm="";
+let evidenceRecords=readJSON("dcx-evidence",[]);
+if(!Array.isArray(evidenceRecords))evidenceRecords=[];
 
 function readJSON(key,fallback){
  try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}
@@ -402,6 +418,7 @@ function save(){
   localStorage.setItem("dcx-locations",JSON.stringify(locations));
   localStorage.setItem("dcx-checklists",JSON.stringify(checklists));
   localStorage.setItem("dcx-checklist-templates",JSON.stringify(checklistTemplates));
+  localStorage.setItem("dcx-evidence",JSON.stringify(evidenceRecords));
   document.getElementById("saveStatus").textContent="● Saved locally";
  }catch(e){
   document.getElementById("saveStatus").textContent="● Storage unavailable";
@@ -430,6 +447,7 @@ function showPage(page){
  document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
  if(page==="structure")renderStructure();
  if(page==="checklists")renderChecklists();
+ if(page==="evidence")renderEvidence();
 }
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
 function toggleMobileNav(){
@@ -858,6 +876,34 @@ function reviewChecklist(id,decision){
 }
 function reopenChecklist(id){const c=getChecklist(id);if(!c||c.status!=="Rejected")return;if(!confirm("Reopen this checklist for corrections?"))return;c.status="In Progress";c.review=null;c.updatedAt=new Date().toISOString();checklistPersist();renderChecklists()}
 function deleteChecklist(id){const c=getChecklist(id);if(!c||c.projectId!==selectedId)return;if(!confirm(`Delete checklist "${c.title}"? This cannot be undone.`))return;checklists=checklists.filter(x=>x.id!==id);selectedChecklistId=null;checklistPersist();renderChecklists()}
+
+/* -------------------- EVIDENCE LIBRARY -------------------- */
+let editingEvidenceId=null;
+function currentEvidence(){return evidenceRecords.filter(x=>x.projectId===selectedId)}
+function renderEvidence(){
+ const records=currentEvidence(),query=(document.getElementById("evidenceSearch").value||"").trim().toLowerCase(),type=document.getElementById("evidenceTypeFilter").value;
+ const visible=records.filter(x=>(!type||x.type===type)&&(!query||[x.title,x.type,x.reference,x.notes].join(" ").toLowerCase().includes(query)));
+ document.getElementById("evidenceStats").innerHTML=`<div class="checklist-stat"><span>Evidence records</span><strong>${records.length}</strong></div><div class="checklist-stat"><span>Linked to checklists</span><strong>${records.filter(x=>x.checklistId).length}</strong></div><div class="checklist-stat"><span>Unlinked</span><strong>${records.filter(x=>!x.checklistId).length}</strong></div>`;
+ document.getElementById("evidenceTableBody").innerHTML=visible.length?visible.map(x=>{const c=getChecklist(x.checklistId);return `<tr><td><strong>${esc(x.title)}</strong>${x.notes?`<div class="subtitle">${esc(x.notes)}</div>`:""}</td><td>${esc(x.type)}</td><td>${c?esc(c.title):"—"}</td><td>${new Date(x.createdAt).toLocaleDateString()}</td><td>${x.reference?`<a href="${/^https?:\/\//i.test(x.reference)?esc(x.reference):"#"}" ${/^https?:\/\//i.test(x.reference)?'target="_blank" rel="noopener"':""}>${esc(x.reference)}</a>`:"—"}</td><td><button class="secondary" onclick="openEvidenceEditor('${esc(x.id)}')">Edit</button> <button class="danger-btn" onclick="deleteEvidence('${esc(x.id)}')">Delete</button></td></tr>`}).join(""):`<tr><td colspan="6"><div class="empty">${records.length?"No evidence matches your search.":"No evidence has been registered for this project yet."}</div></td></tr>`;
+}
+function openEvidenceEditor(id=null){
+ editingEvidenceId=id;const record=id?evidenceRecords.find(x=>x.id===id):null,select=document.getElementById("evLink");
+ select.innerHTML='<option value="">No checklist linked</option>'+currentChecklists().map(c=>`<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("");
+ document.getElementById("evidenceModalTitle").textContent=record?"Edit evidence":"Add evidence";
+ document.getElementById("evTitle").value=record?.title||"";document.getElementById("evType").value=record?.type||"Photo";select.value=record?.checklistId||"";document.getElementById("evReference").value=record?.reference||"";document.getElementById("evNotes").value=record?.notes||"";
+ document.getElementById("evidenceBackdrop").classList.remove("hidden");
+}
+function closeEvidenceEditor(){document.getElementById("evidenceBackdrop").classList.add("hidden");editingEvidenceId=null}
+document.getElementById("evidenceForm").addEventListener("submit",e=>{
+ e.preventDefault();const title=document.getElementById("evTitle").value.trim();if(!title)return;
+ const old=editingEvidenceId?evidenceRecords.find(x=>x.id===editingEvidenceId):null;
+ const record={id:old?.id||checklistUid(),projectId:selectedId,title,type:document.getElementById("evType").value,checklistId:document.getElementById("evLink").value||"",reference:document.getElementById("evReference").value.trim(),notes:document.getElementById("evNotes").value.trim(),createdAt:old?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};
+ if(old)Object.assign(old,record);else evidenceRecords.push(record);save();closeEvidenceEditor();renderEvidence();
+});
+function deleteEvidence(id){const record=evidenceRecords.find(x=>x.id===id);if(!record||record.projectId!==selectedId)return;if(!confirm(`Delete evidence record "${record.title}"?`))return;evidenceRecords=evidenceRecords.filter(x=>x.id!==id);save();renderEvidence()}
+document.getElementById("evidenceSearch").addEventListener("input",renderEvidence);
+document.getElementById("evidenceTypeFilter").addEventListener("change",renderEvidence);
+
 function exportSingleChecklist(id){
  const c=getChecklist(id);if(!c)return;
  const blob=new Blob([JSON.stringify({application:"Datacentre CX Lite",recordType:"checklist",exportedAt:new Date().toISOString(),checklist:c},null,2)],{type:"application/json"});
@@ -871,8 +917,8 @@ function exportSingleChecklist(id){
 
 /* -------------------- DATA BACKUP -------------------- */
 function exportData(){
- const data={application:"Datacentre CX Lite",version:"0.4.0",exportedAt:new Date().toISOString(),
- projects,selectedId,locations,checklists,checklistTemplates};
+ const data={application:"Datacentre CX Lite",version:"0.5.0",exportedAt:new Date().toISOString(),
+ projects,selectedId,locations,checklists,checklistTemplates,evidenceRecords};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="datacentre-cx-backup.json";a.click();
@@ -886,6 +932,7 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(data.locations!==undefined&&!Array.isArray(data.locations))throw new Error("Invalid locations");
   if(data.checklists!==undefined&&!Array.isArray(data.checklists))throw new Error("Invalid checklists");
   if(data.checklistTemplates!==undefined&&!Array.isArray(data.checklistTemplates))throw new Error("Invalid templates");
+  if(data.evidenceRecords!==undefined&&!Array.isArray(data.evidenceRecords))throw new Error("Invalid evidence records");
   const pids=new Set(data.projects.map(p=>p.id));
   if(pids.size!==data.projects.length||pids.has(undefined))throw new Error("Duplicate or missing project IDs");
   const locs=data.locations||[],lids=new Set(locs.map(x=>x.id));
@@ -905,10 +952,12 @@ document.getElementById("importFile").addEventListener("change",async e=>{
    if(!Array.isArray(c.items))throw new Error("Invalid checklist items");
    if(c.templateId&&!tids.has(c.templateId))throw new Error("Missing checklist template reference");
   }
-  projects=data.projects;locations=locs;checklistTemplates=templates;checklists=cls;
+  const ev=data.evidenceRecords||[],eids=new Set();
+  for(const item of ev){if(!item.id||eids.has(item.id))throw new Error("Duplicate or missing evidence IDs");eids.add(item.id);if(!pids.has(item.projectId))throw new Error("Invalid evidence project reference");if(item.checklistId&&!cls.some(c=>c.id===item.checklistId&&c.projectId===item.projectId))throw new Error("Invalid evidence checklist reference")}
+  projects=data.projects;locations=locs;checklistTemplates=templates;checklists=cls;evidenceRecords=ev;
   selectedId=pids.has(data.selectedId)?data.selectedId:(projects[0]?.id||"");
   selectedLocationId=null;selectedChecklistId=null;
-  save();checklistPersist();renderProjects();renderStructure();renderChecklists();
+  save();checklistPersist();renderProjects();renderStructure();renderChecklists();renderEvidence();
   alert("Datacentre CX backup imported successfully.");
  }catch(err){alert("Import failed: "+err.message);console.error(err)}
  e.target.value="";
@@ -923,7 +972,7 @@ function setTheme(theme){
  document.getElementById("themeToggle").textContent=theme==="dark"?"☀":"☾";
 }
 setTheme(localStorage.getItem("dcx-theme")||"light");
-renderLevels();renderProjects();renderStructure();renderChecklists();save();
+renderLevels();renderProjects();renderStructure();renderChecklists();renderEvidence();save();
 </script>
 </body>
 </html>
