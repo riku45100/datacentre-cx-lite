@@ -175,12 +175,25 @@ tr:last-child td{border:0}
 .checklist-status.approved{color:var(--green)}.checklist-status.rejected{color:var(--red)}.checklist-status.under-review{color:var(--amber)}
 @media(max-width:850px){.checklist-stats,.checklist-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.checklist-toolbar{width:100%}.checklist-toolbar button{flex:1}.checklist-header{display:block}}
+.module-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.module-stat{padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:11px}
+.module-stat strong{display:block;font-size:22px;margin-bottom:5px}
+.module-stat span{font-size:12px;color:var(--muted)}
+.module-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.module-toolbar>*{flex:1;min-width:150px}
+.module-toolbar .primary,.module-toolbar .secondary{flex:0 0 auto}
+.record-title{font-weight:650}.record-subtitle{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.tag-list{display:flex;gap:5px;flex-wrap:wrap}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);font-size:10px;white-space:nowrap}
+.report-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:18px 0}
+@media(max-width:850px){.module-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.report-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="sidebar">
- <div class="brand"></div><div><strong>CX-Toolbox</strong><small>LITE · COMMISSIONING · v0.5.0</small></div></div>
+ <div class="brand"></div><div><strong>CX-Toolbox</strong><small>LITE · COMMISSIONING · v0.6.0</small></div></div>
  <div class="nav-label">WORKSPACE</div>
  <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Overview</button>
  <button class="nav-item" data-page="projects"><span class="nav-icon">▣</span>Projects</button>
@@ -193,7 +206,7 @@ tr:last-child td{border:0}
  <button class="nav-item" data-page="reports"><span class="nav-icon">▤</span>Reports</button>
  <div class="nav-label">SYSTEM</div>
  <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Data & Settings</button>
- <div class="sidebar-bottom">Datacentre CX Lite<br>Standalone · v0.5.0</div>
+ <div class="sidebar-bottom">Datacentre CX Lite<br>Static hosting · v0.6.0</div>
 </aside>
 <main class="main">
 <header class="topbar">
@@ -207,29 +220,26 @@ tr:last-child td{border:0}
 <section id="dashboard" class="page-view active">
  <div class="page-heading"><div><h1>Project Overview</h1><p class="subtitle">Your commissioning workspace at a glance.</p></div><button class="primary" onclick="openProjectModal()">＋ New project</button></div>
  <div class="grid kpis">
-  <div class="card"><div class="kpi-label">Overall progress</div><div class="kpi-value" id="kpiProgress">68%</div><div class="kpi-note green">↑ Demonstration project</div></div>
-  <div class="card"><div class="kpi-label">Equipment items</div><div class="kpi-value">124</div><div class="kpi-note">Across registered systems</div></div>
-  <div class="card"><div class="kpi-label">Open issues</div><div class="kpi-value amber">18</div><div class="kpi-note">2 marked critical</div></div>
-  <div class="card"><div class="kpi-label">Tests completed</div><div class="kpi-value">82%</div><div class="kpi-note">Demonstration data</div></div>
+  <div class="card"><div class="kpi-label">Overall progress</div><div class="kpi-value" id="kpiProgress">0%</div><div class="kpi-note green">Based on saved project records</div></div>
+  <div class="card"><div class="kpi-label">Equipment items</div><div class="kpi-value" id="kpiEquipment">0</div><div class="kpi-note">In the selected project</div></div>
+  <div class="card"><div class="kpi-label">Open issues</div><div class="kpi-value amber" id="kpiIssues">0</div><div class="kpi-note">Across all priorities</div></div>
+  <div class="card"><div class="kpi-label">Tests completed</div><div class="kpi-value" id="kpiTests">0%</div><div class="kpi-note">Passed or failed results recorded</div></div>
  </div>
  <div class="grid two-col">
   <div class="card"><div class="card-heading"><h2>Commissioning progress</h2><span>L1–L5</span></div><div id="levels"></div></div>
   <div class="card"><div class="card-heading"><h2>Priority actions</h2><span>Needs attention</span></div>
-   <div class="action"><div class="action-icon">⚠</div><div class="action-text"><strong>Critical defects</strong><small>2 items require action</small></div><span class="pill danger">Critical</span></div>
-   <div class="action"><div class="action-icon">◷</div><div class="action-text"><strong>Outstanding test results</strong><small>3 systems awaiting verification</small></div><span class="pill warning">Pending</span></div>
-   <div class="action"><div class="action-icon">▤</div><div class="action-text"><strong>Evidence outstanding</strong><small>5 records need attachments</small></div><span class="pill warning">Review</span></div>
-   <div class="action"><div class="action-icon">☑</div><div class="action-text"><strong>Checklist approvals</strong><small>4 checklists awaiting sign-off</small></div><span class="pill warning">Pending</span></div>
+   <div class="action"><div class="action-icon">⚠</div><div class="action-text"><strong>Open issues</strong><small id="homeOpenIssues">0 issues need action</small></div><span class="pill danger">Issues</span></div>
+   <div class="action"><div class="action-icon">◷</div><div class="action-text"><strong>Tests to complete</strong><small id="homeTestsPending">No tests recorded</small></div><span class="pill warning">Testing</span></div>
+   <div class="action"><div class="action-icon">▤</div><div class="action-text"><strong>Evidence records</strong><small id="homeEvidenceCount">No evidence recorded</small></div><span class="pill warning">Evidence</span></div>
+   <div class="action"><div class="action-icon">☑</div><div class="action-text"><strong>Checklists awaiting review</strong><small id="homeChecklistReview">0 checklists</small></div><span class="pill warning">Review</span></div>
   </div>
  </div>
  <div class="grid bottom-grid">
-  <div class="card"><div class="card-heading"><h2>Systems & equipment</h2><span>Project summary</span></div>
-   <div class="system-stat"><span>Electrical systems</span><strong>42</strong></div><div class="system-stat"><span>Mechanical systems</span><strong>31</strong></div><div class="system-stat"><span>Controls & BMS</span><strong>26</strong></div><div class="system-stat"><span>Fire & life safety</span><strong>15</strong></div><div class="system-stat"><span>Other equipment</span><strong>10</strong></div>
+  <div class="card"><div class="card-heading"><h2>Systems & equipment</h2><span>Selected project</span></div>
+   <div id="homeSystemStats"></div>
   </div>
-  <div class="card"><div class="card-heading"><h2>Recent activity</h2><span>Demo timeline</span></div>
-   <div class="activity-item"><div class="activity-dot"></div><div><strong>Electrical L3 checklist updated</strong><small>Today · Commissioning team</small></div></div>
-   <div class="activity-item"><div class="activity-dot"></div><div><strong>UPS test record submitted</strong><small>Yesterday · Electrical</small></div></div>
-   <div class="activity-item"><div class="activity-dot"></div><div><strong>New issue recorded</strong><small>Yesterday · Mechanical</small></div></div>
-   <div class="activity-item"><div class="activity-dot"></div><div><strong>Evidence package reviewed</strong><small>28 November · QA</small></div></div>
+  <div class="card"><div class="card-heading"><h2>Recent activity</h2><span>Saved records</span></div>
+   <div id="homeActivity"></div>
   </div>
  </div>
  <div class="projects-section">
@@ -258,7 +268,11 @@ tr:last-child td{border:0}
  </div>
 </section>
 
-<section id="equipment" class="page-view"><h1>Equipment Register</h1><p class="subtitle">Central register for project equipment and systems.</p><div class="card" style="margin-top:24px"><h2>Equipment module</h2><p class="subtitle">Planned: equipment IDs, descriptions, locations, systems, manufacturers and commissioning status.</p></div></section>
+<section id="equipment" class="page-view">
+ <div class="page-heading"><div><h1>Equipment Register</h1><p class="subtitle">Add and maintain the equipment records for the selected project.</p></div><button class="primary" onclick="openEquipmentEditor()">＋ Add equipment</button></div>
+ <div id="equipmentStats" class="module-stats"></div>
+ <div class="card"><div class="module-toolbar"><input id="equipmentSearch" class="search" placeholder="Search code, name, system or location…"><select id="equipmentStatusFilter" class="search"><option value="">All statuses</option><option>Planned</option><option>Installed</option><option>In Progress</option><option>Complete</option><option>On Hold</option></select><select id="equipmentSystemFilter" class="search"><option value="">All systems</option></select></div><div class="table-wrap" style="border:0"><table><thead><tr><th>Equipment</th><th>System</th><th>Location</th><th>Manufacturer / Model</th><th>Status</th><th></th></tr></thead><tbody id="equipmentTableBody"></tbody></table></div></div>
+</section>
 <section id="checklists" class="page-view">
  <div class="page-heading">
   <div><h1>Commissioning Checklists</h1><p class="subtitle">Create, assign, complete and review commissioning checklists.</p></div>
@@ -282,14 +296,26 @@ tr:last-child td{border:0}
   <div class="detail-empty"><div><div style="font-size:35px;margin-bottom:12px">☑</div><strong>Select a checklist</strong><p>Choose a checklist above to complete or review it.</p></div></div>
  </div>
 </section>
-<section id="testing" class="page-view"><h1>Testing</h1><p class="subtitle">Test procedures, results and verification.</p><div class="card" style="margin-top:24px"><h2>Testing module</h2><p class="subtitle">Planned: test sheets, measured values, pass/fail results and witness records.</p></div></section>
-<section id="issues" class="page-view"><h1>Issues & Actions</h1><p class="subtitle">Defects, snags and corrective actions.</p><div class="card" style="margin-top:24px"><h2>Issue management</h2><p class="subtitle">Planned: issue ownership, priority, due dates, status and closure verification.</p></div></section>
+<section id="testing" class="page-view">
+ <div class="page-heading"><div><h1>Testing</h1><p class="subtitle">Record test results, dates, responsible people and witness details.</p></div><button class="primary" onclick="openTestEditor()">＋ Add test record</button></div>
+ <div id="testingStats" class="module-stats"></div>
+ <div class="card"><div class="module-toolbar"><input id="testingSearch" class="search" placeholder="Search test, equipment or reference…"><select id="testingResultFilter" class="search"><option value="">All results</option><option>Not Started</option><option>In Progress</option><option>Pass</option><option>Fail</option><option>Not Applicable</option></select></div><div class="table-wrap" style="border:0"><table><thead><tr><th>Test</th><th>Equipment / Location</th><th>Date</th><th>Result</th><th>Responsible / Witness</th><th></th></tr></thead><tbody id="testingTableBody"></tbody></table></div></div>
+</section>
+<section id="issues" class="page-view">
+ <div class="page-heading"><div><h1>Issues & Actions</h1><p class="subtitle">Log defects and actions, assign owners and track closure.</p></div><button class="primary" onclick="openIssueEditor()">＋ Add issue or action</button></div>
+ <div id="issueStats" class="module-stats"></div>
+ <div class="card"><div class="module-toolbar"><input id="issueSearch" class="search" placeholder="Search title, owner, equipment or location…"><select id="issueStatusFilter" class="search"><option value="">All statuses</option><option>Open</option><option>In Progress</option><option>On Hold</option><option>Closed</option></select><select id="issuePriorityFilter" class="search"><option value="">All priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></div><div class="table-wrap" style="border:0"><table><thead><tr><th>Issue / Action</th><th>Priority</th><th>Equipment / Location</th><th>Owner</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody id="issueTableBody"></tbody></table></div></div>
+</section>
 <section id="evidence" class="page-view">
  <div class="page-heading"><div><h1>Evidence Library</h1><p class="subtitle">Register evidence references and connect them to project checklists and locations.</p></div><button class="primary" onclick="openEvidenceEditor()">＋ Add evidence</button></div>
  <div class="checklist-stats" id="evidenceStats"></div>
  <div class="card"><div class="checklist-filters"><input class="search" id="evidenceSearch" placeholder="Search evidence…"><select class="search" id="evidenceTypeFilter"><option value="">All types</option><option>Photo</option><option>Document</option><option>Test sheet</option><option>Certificate</option><option>Other</option></select></div><div class="table-wrap" style="border:0"><table><thead><tr><th>Evidence</th><th>Type</th><th>Linked record</th><th>Added</th><th>Reference</th><th></th></tr></thead><tbody id="evidenceTableBody"></tbody></table></div></div>
 </section>
-<section id="reports" class="page-view"><h1>Reports</h1><p class="subtitle">Project progress and handover reporting.</p><div class="card" style="margin-top:24px"><h2>Reporting module</h2><p class="subtitle">Planned: progress reports, outstanding actions, test summaries and handover packages.</p></div></section>
+<section id="reports" class="page-view">
+ <div class="page-heading"><div><h1>Reports</h1><p class="subtitle">Review a live summary of saved project information and export a copy.</p></div><div class="checklist-toolbar"><button class="secondary" onclick="exportProjectReport('json')">Export JSON</button><button class="primary" onclick="exportProjectReport('csv')">Export CSV</button></div></div>
+ <div id="reportStats" class="module-stats"></div>
+ <div class="grid report-grid"><div class="card"><div class="card-heading"><h2>Equipment by status</h2></div><div id="reportEquipment"></div></div><div class="card"><div class="card-heading"><h2>Testing results</h2></div><div id="reportTesting"></div></div><div class="card"><div class="card-heading"><h2>Issues by priority</h2></div><div id="reportIssues"></div></div><div class="card"><div class="card-heading"><h2>Checklist progress</h2></div><div id="reportChecklists"></div></div></div>
+</section>
 <section id="settings" class="page-view">
  <h1>Data & Settings</h1><p class="subtitle">Manage local data and application preferences.</p>
  <div class="card" style="margin-top:24px"><h2>Local data</h2><p class="subtitle">Records are stored in this browser on this device.</p>
@@ -306,6 +332,44 @@ tr:last-child td{border:0}
  <div class="field"><label for="evReference">File name, URL or document reference</label><input id="evReference" placeholder="e.g. UPS-01-nameplate.jpg"></div>
  <div class="field"><label for="evNotes">Notes</label><textarea id="evNotes" placeholder="Context, revision or capture details…"></textarea></div>
  <div class="modal-actions"><button type="button" class="secondary" onclick="closeEvidenceEditor()">Cancel</button><button class="primary">Save evidence</button></div>
+</form></div>
+<div id="equipmentBackdrop" class="modal-backdrop hidden"><form class="modal" id="equipmentForm"><h2 id="equipmentModalTitle">Add equipment</h2>
+ <div class="field"><label for="eqCode">Equipment ID / Tag *</label><input id="eqCode" required placeholder="e.g. UPS-01"></div>
+ <div class="field"><label for="eqName">Description *</label><input id="eqName" required placeholder="e.g. Uninterruptible power supply"></div>
+ <div class="field"><label for="eqSystem">System</label><input id="eqSystem" placeholder="e.g. Electrical / UPS"></div>
+ <div class="field"><label for="eqLocation">Location</label><select id="eqLocation"><option value="">No location selected</option></select></div>
+ <div class="field"><label for="eqManufacturer">Manufacturer</label><input id="eqManufacturer"></div>
+ <div class="field"><label for="eqModel">Model</label><input id="eqModel"></div>
+ <div class="field"><label for="eqSerial">Serial number</label><input id="eqSerial"></div>
+ <div class="field"><label for="eqStatus">Status</label><select id="eqStatus"><option>Planned</option><option>Installed</option><option>In Progress</option><option>Complete</option><option>On Hold</option></select></div>
+ <div class="field"><label for="eqTags">Tags</label><input id="eqTags" placeholder="e.g. Critical, Generator A (comma separated)"></div>
+ <div class="field"><label for="eqNotes">Notes</label><textarea id="eqNotes"></textarea></div>
+ <div class="modal-actions"><button type="button" class="secondary" onclick="closeEquipmentEditor()">Cancel</button><button class="primary">Save equipment</button></div>
+</form></div>
+<div id="testBackdrop" class="modal-backdrop hidden"><form class="modal" id="testForm"><h2 id="testModalTitle">Add test record</h2>
+ <div class="field"><label for="testTitle">Test / procedure *</label><input id="testTitle" required placeholder="e.g. UPS battery autonomy test"></div>
+ <div class="field"><label for="testEquipment">Equipment</label><select id="testEquipment"><option value="">No equipment linked</option></select></div>
+ <div class="field"><label for="testLocation">Location</label><select id="testLocation"><option value="">No location selected</option></select></div>
+ <div class="field"><label for="testDate">Test date</label><input id="testDate" type="date"></div>
+ <div class="field"><label for="testResult">Result</label><select id="testResult"><option>Not Started</option><option>In Progress</option><option>Pass</option><option>Fail</option><option>Not Applicable</option></select></div>
+ <div class="field"><label for="testResponsible">Responsible person</label><input id="testResponsible" placeholder="Name or role"></div>
+ <div class="field"><label for="testWitness">Witness</label><input id="testWitness" placeholder="Name or role"></div>
+ <div class="field"><label for="testReference">Procedure / reference</label><input id="testReference" placeholder="Document number or revision"></div>
+ <div class="field"><label for="testMeasurements">Measurements / notes</label><textarea id="testMeasurements" placeholder="Record readings, observations and follow-up…"></textarea></div>
+ <div class="modal-actions"><button type="button" class="secondary" onclick="closeTestEditor()">Cancel</button><button class="primary">Save test</button></div>
+</form></div>
+<div id="issueBackdrop" class="modal-backdrop hidden"><form class="modal" id="issueForm"><h2 id="issueModalTitle">Add issue or action</h2>
+ <div class="field"><label for="issueTitle">Title *</label><input id="issueTitle" required placeholder="Short description"></div>
+ <div class="field"><label for="issueType">Type</label><select id="issueType"><option>Defect</option><option>Action</option><option>Snag</option><option>Observation</option></select></div>
+ <div class="field"><label for="issuePriority">Priority</label><select id="issuePriority"><option>Critical</option><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+ <div class="field"><label for="issueStatus">Status</label><select id="issueStatus"><option>Open</option><option>In Progress</option><option>On Hold</option><option>Closed</option></select></div>
+ <div class="field"><label for="issueEquipment">Equipment</label><select id="issueEquipment"><option value="">No equipment linked</option></select></div>
+ <div class="field"><label for="issueLocation">Location</label><select id="issueLocation"><option value="">No location selected</option></select></div>
+ <div class="field"><label for="issueOwner">Responsible person</label><input id="issueOwner" placeholder="Name or role"></div>
+ <div class="field"><label for="issueDue">Due date</label><input id="issueDue" type="date"></div>
+ <div class="field"><label for="issueDescription">Description</label><textarea id="issueDescription"></textarea></div>
+ <div class="field"><label for="issueResolution">Resolution / closure notes</label><textarea id="issueResolution"></textarea></div>
+ <div class="modal-actions"><button type="button" class="secondary" onclick="closeIssueEditor()">Cancel</button><button class="primary">Save record</button></div>
 </form></div>
 </main>
 </div>
@@ -390,6 +454,12 @@ let expanded=new Set();
 let searchTerm="";
 let evidenceRecords=readJSON("dcx-evidence",[]);
 if(!Array.isArray(evidenceRecords))evidenceRecords=[];
+let equipmentRecords=readJSON("dcx-equipment",[]);
+if(!Array.isArray(equipmentRecords))equipmentRecords=[];
+let testRecords=readJSON("dcx-tests",[]);
+if(!Array.isArray(testRecords))testRecords=[];
+let issueRecords=readJSON("dcx-issues",[]);
+if(!Array.isArray(issueRecords))issueRecords=[];
 
 function readJSON(key,fallback){
  try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback}
@@ -418,7 +488,12 @@ function save(){
   localStorage.setItem("dcx-checklists",JSON.stringify(checklists));
   localStorage.setItem("dcx-checklist-templates",JSON.stringify(checklistTemplates));
   localStorage.setItem("dcx-evidence",JSON.stringify(evidenceRecords));
+  localStorage.setItem("dcx-equipment",JSON.stringify(equipmentRecords));
+  localStorage.setItem("dcx-tests",JSON.stringify(testRecords));
+  localStorage.setItem("dcx-issues",JSON.stringify(issueRecords));
   document.getElementById("saveStatus").textContent="● Saved locally";
+  renderDashboard();
+  renderReports();
  }catch(e){
   document.getElementById("saveStatus").textContent="● Storage unavailable";
   console.error(e);
@@ -445,8 +520,12 @@ function showPage(page){
  document.getElementById(page)?.classList.add("active");
  document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
  if(page==="structure")renderStructure();
+ if(page==="equipment")renderEquipment();
  if(page==="checklists")renderChecklists();
+ if(page==="testing")renderTesting();
+ if(page==="issues")renderIssues();
  if(page==="evidence")renderEvidence();
+ if(page==="reports")renderReports();
 }
 document.querySelectorAll(".nav-item").forEach(button=>button.addEventListener("click",()=>showPage(button.dataset.page)));
 function toggleMobileNav(){
@@ -457,24 +536,64 @@ function toggleMobileNav(){
 }
 
 /* -------------------- PROJECTS -------------------- */
-const levels=[["L1 · Factory Acceptance",100],["L2 · Installation Verification",95],["L3 · Pre-Commissioning",78],["L4 · Functional Testing",52],["L5 · Integrated Systems Testing",18]];
 function renderLevels(){
+ const names={L1:"Factory Acceptance",L2:"Installation Verification",L3:"Pre-Commissioning",L4:"Functional Testing",L5:"Integrated Systems Testing"};
+ const levels=["L1","L2","L3","L4","L5"].map(level=>{
+  const rows=currentChecklists().filter(c=>c.level===level);
+  const value=rows.length?Math.round(rows.reduce((sum,c)=>sum+checklistCompletion(c),0)/rows.length):0;
+  return [`${level} · ${names[level]}`,value];
+ });
  document.getElementById("levels").innerHTML=levels.map(([name,value])=>`
  <div class="progress-row"><div class="progress-info"><strong>${name}</strong><span>${value}%</span></div><div class="track"><div class="fill" style="width:${value}%"></div></div></div>`).join("");
 }
+function renderDashboard(){
+ const equipment=currentEquipment(),tests=currentTests(),issues=currentIssues(),checklistsForProject=currentChecklists(),evidence=currentEvidence();
+ const openIssues=issues.filter(x=>x.status!=="Closed"),completedTests=tests.filter(x=>["Pass","Fail","Not Applicable"].includes(x.result)).length;
+ const checks=checklistsForProject.flatMap(x=>x.items||[]),doneEquipment=equipment.filter(x=>x.status==="Complete").length,closedIssues=issues.filter(x=>x.status==="Closed").length;
+ const total=checks.length+equipment.length+tests.length+issues.length,done=checks.filter(x=>x.result&&x.result!=="Not Tested").length+doneEquipment+completedTests+closedIssues;
+ const kpiProgress=document.getElementById("kpiProgress");if(kpiProgress)kpiProgress.textContent=(total?Math.round(done/total*100):0)+"%";
+ const kpiEquipment=document.getElementById("kpiEquipment"),kpiIssues=document.getElementById("kpiIssues"),kpiTests=document.getElementById("kpiTests");
+ if(kpiEquipment)kpiEquipment.textContent=equipment.length;
+ if(kpiIssues)kpiIssues.textContent=openIssues.length;
+ if(kpiTests)kpiTests.textContent=(tests.length?Math.round(completedTests/tests.length*100):0)+"%";
+ const text=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+ text("homeOpenIssues",`${openIssues.length} issues need action`);
+ text("homeTestsPending",`${tests.filter(x=>!["Pass","Fail","Not Applicable"].includes(x.result)).length} tests outstanding`);
+ text("homeEvidenceCount",`${evidence.length} evidence records in this project`);
+ text("homeChecklistReview",`${checklistsForProject.filter(x=>checklistStatus(x)==="Under Review").length} checklists awaiting review`);
+ const systems=new Map();equipment.forEach(x=>{const key=x.system||"Unassigned system";systems.set(key,(systems.get(key)||0)+1)});
+ const systemPanel=document.getElementById("homeSystemStats");if(systemPanel)systemPanel.innerHTML=systems.size?[...systems.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,count])=>`<div class="system-stat"><span>${esc(name)}</span><strong>${count}</strong></div>`).join(""):'<div class="empty">Add equipment to see a system summary.</div>';
+ const activity=[
+  ...equipment.map(x=>({date:x.updatedAt||x.createdAt,label:`Equipment · ${x.code} — ${x.name}`})),
+  ...tests.map(x=>({date:x.updatedAt||x.createdAt,label:`Test · ${x.title} · ${x.result}`})),
+  ...issues.map(x=>({date:x.updatedAt||x.createdAt,label:`${x.type||"Issue"} · ${x.title} · ${x.status}`})),
+  ...checklistsForProject.map(x=>({date:x.updatedAt||x.createdAt,label:`Checklist · ${x.title} · ${checklistStatus(x)}`})),
+  ...evidence.map(x=>({date:x.updatedAt||x.createdAt,label:`Evidence · ${x.title}`}))
+ ].filter(x=>x.date).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,5);
+ const activityPanel=document.getElementById("homeActivity");if(activityPanel)activityPanel.innerHTML=activity.length?activity.map(x=>`<div class="activity-item"><div class="activity-dot"></div><div><strong>${esc(x.label)}</strong><small>${esc(new Date(x.date).toLocaleString())}</small></div></div>`).join(""):'<div class="empty">Your saved changes will appear here.</div>';
+ renderLevels();
+}
+function projectProgress(projectId){
+ const projectChecks=checklists.filter(x=>x.projectId===projectId).flatMap(x=>x.items||[]);
+ const projectEquipment=equipmentRecords.filter(x=>x.projectId===projectId),projectTests=testRecords.filter(x=>x.projectId===projectId),projectIssues=issueRecords.filter(x=>x.projectId===projectId);
+ const total=projectChecks.length+projectEquipment.length+projectTests.length+projectIssues.length;
+ if(!total)return 0;
+ const done=projectChecks.filter(x=>x.result&&x.result!=="Not Tested").length+projectEquipment.filter(x=>x.status==="Complete").length+projectTests.filter(x=>["Pass","Fail","Not Applicable"].includes(x.result)).length+projectIssues.filter(x=>x.status==="Closed").length;
+ return Math.round(done/total*100);
+}
 function renderProjects(){
  const cards=document.getElementById("projectCards"),table=document.getElementById("projectTable");
- const rows=projects.map(p=>`
+ const rows=projects.map(p=>{const progress=projectProgress(p.id);return `
  <div class="card project-card" onclick="selectProject('${esc(p.id)}')">
   <div class="card-heading"><span class="pill ${p.status==="In Progress"?"good":""}">${esc(p.status)}</span><span>↗</span></div>
   <h3>${esc(p.name)}</h3><div class="project-meta">⌖ ${esc(p.location||"Location not set")}</div>
-  <div class="progress-info"><strong>Project progress</strong><span>${Number(p.progress)||0}%</span></div>
-  <div class="track"><div class="fill" style="width:${Math.max(0,Math.min(100,Number(p.progress)||0))}%"></div></div>
+  <div class="progress-info"><strong>Project progress</strong><span>${progress}%</span></div>
+  <div class="track"><div class="fill" style="width:${progress}%"></div></div>
   <div class="project-card-footer"><span>Open project workspace</span><strong>→</strong></div>
- </div>`).join("");
+ </div>`}).join("");
  cards.innerHTML=rows||'<div class="empty">No projects yet. Create your first project.</div>';
  table.innerHTML=`<table><thead><tr><th>Project</th><th>Location</th><th>Status</th><th>Progress</th><th></th></tr></thead><tbody>${projects.map(p=>`
- <tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.location)}</td><td>${esc(p.status)}</td><td>${Number(p.progress)||0}%</td><td><button class="secondary" onclick="selectProject('${esc(p.id)}')">Open</button></td></tr>`).join("")}</tbody></table>`;
+ <tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.location)}</td><td>${esc(p.status)}</td><td>${projectProgress(p.id)}%</td><td><button class="secondary" onclick="selectProject('${esc(p.id)}')">Open</button></td></tr>`).join("")}</tbody></table>`;
  document.getElementById("projectsPageList").innerHTML=`<div class="grid project-cards">${rows}</div>`;
  cards.classList.toggle("hidden",projectView!=="cards");table.classList.toggle("hidden",projectView!=="table");
  document.getElementById("cardsButton").classList.toggle("selected",projectView==="cards");
@@ -482,16 +601,14 @@ function renderProjects(){
  const select=document.getElementById("projectSelect");
  select.innerHTML=projects.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
  if(selectedId)select.value=selectedId;
- const project=currentProject();
- document.getElementById("kpiProgress").textContent=(project?.progress??0)+"%";
 }
 function setProjectView(view){projectView=view;localStorage.setItem("dcx-view",view);renderProjects()}
 function selectProject(id){
  if(!projects.some(p=>p.id===id))return;
- selectedId=id;selectedLocationId=null;save();renderProjects();renderStructure();showPage("dashboard");
+ selectedId=id;selectedLocationId=null;save();renderProjects();renderStructure();renderEquipment();renderChecklists();renderTesting();renderIssues();renderEvidence();renderReports();showPage("dashboard");
 }
 document.getElementById("projectSelect").addEventListener("change",e=>{
- selectedId=e.target.value;selectedLocationId=null;save();renderProjects();renderStructure();
+ selectedId=e.target.value;selectedLocationId=null;save();renderProjects();renderStructure();renderEquipment();renderChecklists();renderTesting();renderIssues();renderEvidence();renderReports();
 });
 function openProjectModal(){document.getElementById("projectBackdrop").classList.remove("hidden");document.getElementById("projectName").focus()}
 function closeProjectModal(){document.getElementById("projectBackdrop").classList.add("hidden")}
@@ -699,6 +816,7 @@ function checklistPersist(){
   localStorage.setItem("dcx-checklist-templates",JSON.stringify(checklistTemplates));
   const status=document.getElementById("saveStatus");
   if(status)status.textContent="● Saved locally";
+  renderDashboard();
  }catch(e){alert("Unable to save checklist data. Browser storage may be full.");console.error(e)}
 }
 function currentChecklists(){return checklists.filter(c=>c.projectId===selectedId)}
@@ -876,6 +994,136 @@ function reviewChecklist(id,decision){
 function reopenChecklist(id){const c=getChecklist(id);if(!c||c.status!=="Rejected")return;if(!confirm("Reopen this checklist for corrections?"))return;c.status="In Progress";c.review=null;c.updatedAt=new Date().toISOString();checklistPersist();renderChecklists()}
 function deleteChecklist(id){const c=getChecklist(id);if(!c||c.projectId!==selectedId)return;if(!confirm(`Delete checklist "${c.title}"? This cannot be undone.`))return;checklists=checklists.filter(x=>x.id!==id);selectedChecklistId=null;checklistPersist();renderChecklists()}
 
+/* -------------------- EQUIPMENT REGISTER -------------------- */
+let editingEquipmentId=null,editingTestId=null,editingIssueId=null;
+const currentEquipment=()=>equipmentRecords.filter(x=>x.projectId===selectedId);
+const currentTests=()=>testRecords.filter(x=>x.projectId===selectedId);
+const currentIssues=()=>issueRecords.filter(x=>x.projectId===selectedId);
+const currentLocationName=id=>{const loc=locations.find(x=>x.id===id&&x.projectId===selectedId);return loc?locationPath(loc):"—"};
+function locationOptions(selectId,selected=""){
+ const select=document.getElementById(selectId);if(!select)return;
+ const first=select.options[0]?.outerHTML||'<option value="">No location selected</option>';
+ select.innerHTML=first+projectLocations().map(loc=>`<option value="${esc(loc.id)}">${esc(locationPath(loc))}</option>`).join("");
+ select.value=selected;
+}
+function equipmentOptions(selectId,selected=""){
+ const select=document.getElementById(selectId);if(!select)return;
+ const first=select.options[0]?.outerHTML||'<option value="">No equipment linked</option>';
+ select.innerHTML=first+currentEquipment().map(item=>`<option value="${esc(item.id)}">${esc(item.code)} — ${esc(item.name)}</option>`).join("");
+ select.value=selected;
+}
+function moduleStat(label,value){return `<div class="module-stat"><strong>${esc(value)}</strong><span>${esc(label)}</span></div>`}
+function renderEquipment(){
+ const q=(document.getElementById("equipmentSearch")?.value||"").trim().toLowerCase();
+ const status=document.getElementById("equipmentStatusFilter")?.value||"";
+ const all=currentEquipment(),systems=[...new Set(all.map(x=>x.system).filter(Boolean))].sort();
+ const systemSelect=document.getElementById("equipmentSystemFilter"),oldSystem=systemSelect?.value||"";
+ if(systemSelect)systemSelect.innerHTML='<option value="">All systems</option>'+systems.map(x=>`<option>${esc(x)}</option>`).join("");
+ if(systemSelect&&systems.includes(oldSystem))systemSelect.value=oldSystem;
+ const system=systems.includes(oldSystem)?oldSystem:"";
+ const visible=all.filter(x=>(!status||x.status===status)&&(!system||x.system===system)&&(!q||[x.code,x.name,x.system,x.manufacturer,x.model,x.serial,currentLocationName(x.locationId),(x.tags||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+ const complete=all.filter(x=>x.status==="Complete").length;
+ document.getElementById("equipmentStats").innerHTML=moduleStat("Equipment records",all.length)+moduleStat("Systems",systems.length)+moduleStat("Complete",complete)+moduleStat("On hold",all.filter(x=>x.status==="On Hold").length);
+ document.getElementById("equipmentTableBody").innerHTML=visible.length?visible.map(x=>`<tr><td><span class="record-title">${esc(x.code)} · ${esc(x.name)}</span>${x.tags?.length?`<span class="record-subtitle">${x.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join(" ")}</span>`:""}</td><td>${esc(x.system||"—")}</td><td>${esc(currentLocationName(x.locationId))}</td><td>${esc([x.manufacturer,x.model].filter(Boolean).join(" / ")||"—")}</td><td><span class="checklist-status">${esc(x.status||"Planned")}</span></td><td><button class="secondary" onclick="openEquipmentEditor('${esc(x.id)}')">Edit</button> <button class="danger-btn" onclick="deleteEquipment('${esc(x.id)}')">Delete</button></td></tr>`).join(""):`<tr><td colspan="6"><div class="empty">${all.length?"No equipment matches these filters.":"No equipment has been added to this project yet."}</div></td></tr>`;
+}
+function openEquipmentEditor(id=null){
+ editingEquipmentId=id;const item=id?equipmentRecords.find(x=>x.id===id&&x.projectId===selectedId):null;
+ document.getElementById("equipmentModalTitle").textContent=item?"Edit equipment":"Add equipment";
+ document.getElementById("eqCode").value=item?.code||"";document.getElementById("eqName").value=item?.name||"";document.getElementById("eqSystem").value=item?.system||"";
+ locationOptions("eqLocation",item?.locationId||"");document.getElementById("eqManufacturer").value=item?.manufacturer||"";document.getElementById("eqModel").value=item?.model||"";document.getElementById("eqSerial").value=item?.serial||"";
+ document.getElementById("eqStatus").value=item?.status||"Planned";document.getElementById("eqTags").value=(item?.tags||[]).join(", ");document.getElementById("eqNotes").value=item?.notes||"";
+ document.getElementById("equipmentBackdrop").classList.remove("hidden");
+}
+function closeEquipmentEditor(){document.getElementById("equipmentBackdrop").classList.add("hidden");editingEquipmentId=null}
+document.getElementById("equipmentForm").addEventListener("submit",e=>{
+ e.preventDefault();const code=document.getElementById("eqCode").value.trim(),name=document.getElementById("eqName").value.trim();
+ if(!code||!name)return;
+ const duplicate=currentEquipment().some(x=>x.code.toLowerCase()===code.toLowerCase()&&x.id!==editingEquipmentId);if(duplicate){alert("That equipment ID is already in use in this project.");return}
+ const old=editingEquipmentId?equipmentRecords.find(x=>x.id===editingEquipmentId):null;
+ const item={id:old?.id||uid(),projectId:selectedId,code,name,system:document.getElementById("eqSystem").value.trim(),locationId:document.getElementById("eqLocation").value||"",manufacturer:document.getElementById("eqManufacturer").value.trim(),model:document.getElementById("eqModel").value.trim(),serial:document.getElementById("eqSerial").value.trim(),status:document.getElementById("eqStatus").value,tags:[...new Set(document.getElementById("eqTags").value.split(",").map(x=>x.trim()).filter(Boolean))],notes:document.getElementById("eqNotes").value.trim(),updatedAt:new Date().toISOString(),createdAt:old?.createdAt||new Date().toISOString()};
+ if(old)Object.assign(old,item);else equipmentRecords.push(item);save();closeEquipmentEditor();renderEquipment();renderTesting();renderIssues();renderReports();
+});
+function deleteEquipment(id){const item=equipmentRecords.find(x=>x.id===id&&x.projectId===selectedId);if(!item||!confirm(`Delete equipment "${item.code} — ${item.name}"?`))return;equipmentRecords=equipmentRecords.filter(x=>x.id!==id);save();renderEquipment();renderTesting();renderIssues();renderReports()}
+document.getElementById("equipmentSearch").addEventListener("input",renderEquipment);
+document.getElementById("equipmentStatusFilter").addEventListener("change",renderEquipment);
+document.getElementById("equipmentSystemFilter").addEventListener("change",renderEquipment);
+
+/* -------------------- TEST RECORDS -------------------- */
+function testTarget(item){const equipment=equipmentRecords.find(x=>x.id===item.equipmentId&&x.projectId===selectedId);return equipment?`${equipment.code} — ${equipment.name}`:currentLocationName(item.locationId)}
+function renderTesting(){
+ const all=currentTests(),q=(document.getElementById("testingSearch")?.value||"").trim().toLowerCase(),result=document.getElementById("testingResultFilter")?.value||"";
+ const visible=all.filter(x=>(!result||x.result===result)&&(!q||[x.title,x.reference,x.responsible,x.witness,testTarget(x)].join(" ").toLowerCase().includes(q)));
+ const completed=all.filter(x=>["Pass","Fail","Not Applicable"].includes(x.result)).length;
+ document.getElementById("testingStats").innerHTML=moduleStat("Test records",all.length)+moduleStat("Passed",all.filter(x=>x.result==="Pass").length)+moduleStat("Failed",all.filter(x=>x.result==="Fail").length)+moduleStat("Awaiting result",all.filter(x=>!["Pass","Fail","Not Applicable"].includes(x.result)).length);
+ document.getElementById("testingTableBody").innerHTML=visible.length?visible.map(x=>`<tr><td><span class="record-title">${esc(x.title)}</span>${x.reference?`<span class="record-subtitle">${esc(x.reference)}</span>`:""}</td><td>${esc(testTarget(x))}</td><td>${esc(x.date||"—")}</td><td><span class="checklist-status ${x.result==="Pass"?"approved":x.result==="Fail"?"rejected":""}">${esc(x.result||"Not Started")}</span></td><td>${esc([x.responsible,x.witness?`Witness: ${x.witness}`:""].filter(Boolean).join(" · ")||"—")}</td><td><button class="secondary" onclick="openTestEditor('${esc(x.id)}')">Edit</button> <button class="danger-btn" onclick="deleteTest('${esc(x.id)}')">Delete</button></td></tr>`).join(""):`<tr><td colspan="6"><div class="empty">${all.length?"No test records match these filters.":"No test records have been added to this project yet."}</div></td></tr>`;
+}
+function openTestEditor(id=null){
+ editingTestId=id;const item=id?testRecords.find(x=>x.id===id&&x.projectId===selectedId):null;document.getElementById("testModalTitle").textContent=item?"Edit test record":"Add test record";
+ document.getElementById("testTitle").value=item?.title||"";equipmentOptions("testEquipment",item?.equipmentId||"");locationOptions("testLocation",item?.locationId||"");document.getElementById("testDate").value=item?.date||"";document.getElementById("testResult").value=item?.result||"Not Started";document.getElementById("testResponsible").value=item?.responsible||"";document.getElementById("testWitness").value=item?.witness||"";document.getElementById("testReference").value=item?.reference||"";document.getElementById("testMeasurements").value=item?.measurements||"";
+ document.getElementById("testBackdrop").classList.remove("hidden");
+}
+function closeTestEditor(){document.getElementById("testBackdrop").classList.add("hidden");editingTestId=null}
+document.getElementById("testForm").addEventListener("submit",e=>{
+ e.preventDefault();const title=document.getElementById("testTitle").value.trim();if(!title)return;const old=editingTestId?testRecords.find(x=>x.id===editingTestId):null;
+ const item={id:old?.id||uid(),projectId:selectedId,title,equipmentId:document.getElementById("testEquipment").value||"",locationId:document.getElementById("testLocation").value||"",date:document.getElementById("testDate").value,result:document.getElementById("testResult").value,responsible:document.getElementById("testResponsible").value.trim(),witness:document.getElementById("testWitness").value.trim(),reference:document.getElementById("testReference").value.trim(),measurements:document.getElementById("testMeasurements").value.trim(),updatedAt:new Date().toISOString(),createdAt:old?.createdAt||new Date().toISOString()};
+ if(old)Object.assign(old,item);else testRecords.push(item);save();closeTestEditor();renderTesting();renderReports();
+});
+function deleteTest(id){const item=testRecords.find(x=>x.id===id&&x.projectId===selectedId);if(!item||!confirm(`Delete test record "${item.title}"?`))return;testRecords=testRecords.filter(x=>x.id!==id);save();renderTesting();renderReports()}
+document.getElementById("testingSearch").addEventListener("input",renderTesting);
+document.getElementById("testingResultFilter").addEventListener("change",renderTesting);
+
+/* -------------------- ISSUES AND ACTIONS -------------------- */
+function issueTarget(item){const equipment=equipmentRecords.find(x=>x.id===item.equipmentId&&x.projectId===selectedId);return equipment?`${equipment.code} — ${equipment.name}`:currentLocationName(item.locationId)}
+function renderIssues(){
+ const all=currentIssues(),q=(document.getElementById("issueSearch")?.value||"").trim().toLowerCase(),status=document.getElementById("issueStatusFilter")?.value||"",priority=document.getElementById("issuePriorityFilter")?.value||"";
+ const visible=all.filter(x=>(!status||x.status===status)&&(!priority||x.priority===priority)&&(!q||[x.title,x.type,x.owner,x.description,x.resolution,issueTarget(x)].join(" ").toLowerCase().includes(q)));
+ document.getElementById("issueStats").innerHTML=moduleStat("Total records",all.length)+moduleStat("Open",all.filter(x=>x.status==="Open").length)+moduleStat("High priority",all.filter(x=>["Critical","High"].includes(x.priority)&&x.status!=="Closed").length)+moduleStat("Closed",all.filter(x=>x.status==="Closed").length);
+ document.getElementById("issueTableBody").innerHTML=visible.length?visible.map(x=>`<tr><td><span class="record-title">${esc(x.title)}</span><span class="record-subtitle">${esc(x.type)}${x.description?` · ${esc(x.description)}`:""}</span></td><td><span class="checklist-status ${x.priority==="Critical"||x.priority==="High"?"rejected":""}">${esc(x.priority)}</span></td><td>${esc(issueTarget(x))}</td><td>${esc(x.owner||"—")}</td><td>${esc(x.dueDate||"—")}</td><td><span class="checklist-status ${x.status==="Closed"?"approved":""}">${esc(x.status)}</span></td><td><button class="secondary" onclick="openIssueEditor('${esc(x.id)}')">Edit</button> <button class="danger-btn" onclick="deleteIssue('${esc(x.id)}')">Delete</button></td></tr>`).join(""):`<tr><td colspan="7"><div class="empty">${all.length?"No issues match these filters.":"No issues or actions have been added to this project yet."}</div></td></tr>`;
+}
+function openIssueEditor(id=null){
+ editingIssueId=id;const item=id?issueRecords.find(x=>x.id===id&&x.projectId===selectedId):null;document.getElementById("issueModalTitle").textContent=item?"Edit issue or action":"Add issue or action";
+ document.getElementById("issueTitle").value=item?.title||"";document.getElementById("issueType").value=item?.type||"Defect";document.getElementById("issuePriority").value=item?.priority||"Medium";document.getElementById("issueStatus").value=item?.status||"Open";equipmentOptions("issueEquipment",item?.equipmentId||"");locationOptions("issueLocation",item?.locationId||"");document.getElementById("issueOwner").value=item?.owner||"";document.getElementById("issueDue").value=item?.dueDate||"";document.getElementById("issueDescription").value=item?.description||"";document.getElementById("issueResolution").value=item?.resolution||"";
+ document.getElementById("issueBackdrop").classList.remove("hidden");
+}
+function closeIssueEditor(){document.getElementById("issueBackdrop").classList.add("hidden");editingIssueId=null}
+document.getElementById("issueForm").addEventListener("submit",e=>{
+ e.preventDefault();const title=document.getElementById("issueTitle").value.trim();if(!title)return;const old=editingIssueId?issueRecords.find(x=>x.id===editingIssueId):null;
+ const item={id:old?.id||uid(),projectId:selectedId,title,type:document.getElementById("issueType").value,priority:document.getElementById("issuePriority").value,status:document.getElementById("issueStatus").value,equipmentId:document.getElementById("issueEquipment").value||"",locationId:document.getElementById("issueLocation").value||"",owner:document.getElementById("issueOwner").value.trim(),dueDate:document.getElementById("issueDue").value,description:document.getElementById("issueDescription").value.trim(),resolution:document.getElementById("issueResolution").value.trim(),updatedAt:new Date().toISOString(),createdAt:old?.createdAt||new Date().toISOString()};
+ if(old)Object.assign(old,item);else issueRecords.push(item);save();closeIssueEditor();renderIssues();renderReports();
+});
+function deleteIssue(id){const item=issueRecords.find(x=>x.id===id&&x.projectId===selectedId);if(!item||!confirm(`Delete "${item.title}"?`))return;issueRecords=issueRecords.filter(x=>x.id!==id);save();renderIssues();renderReports()}
+document.getElementById("issueSearch").addEventListener("input",renderIssues);
+document.getElementById("issueStatusFilter").addEventListener("change",renderIssues);
+document.getElementById("issuePriorityFilter").addEventListener("change",renderIssues);
+
+/* -------------------- PROJECT REPORTS -------------------- */
+function reportRows(items,label){
+ const values=[...new Set(items.map(x=>x[label]).filter(Boolean))].sort();
+ return values.length?`<div class="table-wrap" style="border:0"><table><thead><tr><th>${esc(label)}</th><th>Count</th></tr></thead><tbody>${values.map(v=>`<tr><td>${esc(v)}</td><td>${items.filter(x=>x[label]===v).length}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No records yet.</div>';
+}
+function renderReports(){
+ const equipment=currentEquipment(),tests=currentTests(),issues=currentIssues(),checklistRows=currentChecklists();
+ document.getElementById("reportStats").innerHTML=moduleStat("Equipment",equipment.length)+moduleStat("Test records",tests.length)+moduleStat("Open issues",issues.filter(x=>x.status!=="Closed").length)+moduleStat("Evidence records",currentEvidence().length);
+ document.getElementById("reportEquipment").innerHTML=reportRows(equipment,"status");
+ document.getElementById("reportTesting").innerHTML=reportRows(tests,"result");
+ document.getElementById("reportIssues").innerHTML=reportRows(issues.filter(x=>x.status!=="Closed"),"priority");
+ document.getElementById("reportChecklists").innerHTML=checklistRows.length?`<div class="table-wrap" style="border:0"><table><thead><tr><th>Checklist</th><th>Progress</th><th>Status</th></tr></thead><tbody>${checklistRows.map(x=>`<tr><td>${esc(x.title)}</td><td>${checklistCompletion(x)}%</td><td>${esc(checklistStatus(x))}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No checklists yet.</div>';
+}
+function exportProjectReport(format){
+ const payload={application:"Datacentre CX Lite",version:"0.6.0",exportedAt:new Date().toISOString(),project:currentProject(),equipment:currentEquipment(),tests:currentTests(),issues:currentIssues(),checklists:currentChecklists(),evidence:currentEvidence()};
+ let content,type,extension;
+ if(format==="csv"){
+  const rows=[["record_type","id","title","status_or_result","priority","equipment_id","location_id","date","responsible","reference","notes"]];
+  payload.equipment.forEach(x=>rows.push(["equipment",x.id,`${x.code} ${x.name}`,x.status,"",x.id,x.locationId,"","",x.serial,x.notes]));
+  payload.tests.forEach(x=>rows.push(["test",x.id,x.title,x.result,"",x.equipmentId,x.locationId,x.date,x.responsible,x.reference,x.measurements]));
+  payload.issues.forEach(x=>rows.push(["issue",x.id,x.title,x.status,x.priority,x.equipmentId,x.locationId,x.dueDate,x.owner,"",[x.description,x.resolution].filter(Boolean).join(" | ")]));
+  payload.checklists.forEach(x=>rows.push(["checklist",x.id,x.title,checklistStatus(x),"",x.equipmentId,x.locationId,x.dueDate,x.responsible,x.reference,(x.items||[]).map(i=>`${i.title}: ${i.result}`).join("; ")]));
+  payload.evidence.forEach(x=>rows.push(["evidence",x.id,x.title,x.type,"","","",x.createdAt,"",x.reference,x.notes]));
+  content=rows.map(row=>row.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");type="text/csv";extension="csv";
+ }else{content=JSON.stringify(payload,null,2);type="application/json";extension="json"}
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`${(currentProject()?.name||"datacentre-cx").replace(/[^a-z0-9-_]+/gi,"-").toLowerCase()}-report.${extension}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 /* -------------------- EVIDENCE LIBRARY -------------------- */
 let editingEvidenceId=null;
 function currentEvidence(){return evidenceRecords.filter(x=>x.projectId===selectedId)}
@@ -916,8 +1164,8 @@ function exportSingleChecklist(id){
 
 /* -------------------- DATA BACKUP -------------------- */
 function exportData(){
- const data={application:"Datacentre CX Lite",version:"0.5.0",exportedAt:new Date().toISOString(),
- projects,selectedId,locations,checklists,checklistTemplates,evidenceRecords};
+ const data={application:"Datacentre CX Lite",version:"0.6.0",exportedAt:new Date().toISOString(),
+ projects,selectedId,locations,equipment:equipmentRecords,tests:testRecords,issues:issueRecords,checklists,checklistTemplates,evidenceRecords};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="datacentre-cx-backup.json";a.click();
@@ -932,6 +1180,7 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   if(data.checklists!==undefined&&!Array.isArray(data.checklists))throw new Error("Invalid checklists");
   if(data.checklistTemplates!==undefined&&!Array.isArray(data.checklistTemplates))throw new Error("Invalid templates");
   if(data.evidenceRecords!==undefined&&!Array.isArray(data.evidenceRecords))throw new Error("Invalid evidence records");
+  for(const key of ["equipment","tests","issues"]){if(data[key]!==undefined&&!Array.isArray(data[key]))throw new Error(`Invalid ${key}`)}
   const pids=new Set(data.projects.map(p=>p.id));
   if(pids.size!==data.projects.length||pids.has(undefined))throw new Error("Duplicate or missing project IDs");
   const locs=data.locations||[],lids=new Set(locs.map(x=>x.id));
@@ -953,10 +1202,13 @@ document.getElementById("importFile").addEventListener("change",async e=>{
   }
   const ev=data.evidenceRecords||[],eids=new Set();
   for(const item of ev){if(!item.id||eids.has(item.id))throw new Error("Duplicate or missing evidence IDs");eids.add(item.id);if(!pids.has(item.projectId))throw new Error("Invalid evidence project reference");if(item.checklistId&&!cls.some(c=>c.id===item.checklistId&&c.projectId===item.projectId))throw new Error("Invalid evidence checklist reference")}
-  projects=data.projects;locations=locs;checklistTemplates=templates;checklists=cls;evidenceRecords=ev;
+  const eq=data.equipment||[],eqids=new Set();for(const item of eq){if(!item.id||eqids.has(item.id))throw new Error("Duplicate or missing equipment IDs");eqids.add(item.id);if(!pids.has(item.projectId))throw new Error("Invalid equipment project reference");if(item.locationId&&!locs.some(x=>x.id===item.locationId&&x.projectId===item.projectId))throw new Error("Invalid equipment location reference")}
+  const tests=data.tests||[],testids=new Set();for(const item of tests){if(!item.id||testids.has(item.id))throw new Error("Duplicate or missing test IDs");testids.add(item.id);if(!pids.has(item.projectId))throw new Error("Invalid test project reference");if(item.equipmentId&&!eq.some(x=>x.id===item.equipmentId&&x.projectId===item.projectId))throw new Error("Invalid test equipment reference");if(item.locationId&&!locs.some(x=>x.id===item.locationId&&x.projectId===item.projectId))throw new Error("Invalid test location reference")}
+  const issues=data.issues||[],issueids=new Set();for(const item of issues){if(!item.id||issueids.has(item.id))throw new Error("Duplicate or missing issue IDs");issueids.add(item.id);if(!pids.has(item.projectId))throw new Error("Invalid issue project reference");if(item.equipmentId&&!eq.some(x=>x.id===item.equipmentId&&x.projectId===item.projectId))throw new Error("Invalid issue equipment reference");if(item.locationId&&!locs.some(x=>x.id===item.locationId&&x.projectId===item.projectId))throw new Error("Invalid issue location reference")}
+  projects=data.projects;locations=locs;equipmentRecords=eq;testRecords=tests;issueRecords=issues;checklistTemplates=templates;checklists=cls;evidenceRecords=ev;
   selectedId=pids.has(data.selectedId)?data.selectedId:(projects[0]?.id||"");
   selectedLocationId=null;selectedChecklistId=null;
-  save();checklistPersist();renderProjects();renderStructure();renderChecklists();renderEvidence();
+  save();checklistPersist();renderProjects();renderStructure();renderEquipment();renderTesting();renderIssues();renderChecklists();renderEvidence();renderReports();
   alert("Datacentre CX backup imported successfully.");
  }catch(err){alert("Import failed: "+err.message);console.error(err)}
  e.target.value="";
@@ -971,7 +1223,7 @@ function setTheme(theme){
  document.getElementById("themeToggle").textContent=theme==="dark"?"☀":"☾";
 }
 setTheme(localStorage.getItem("dcx-theme")||"light");
-renderLevels();renderProjects();renderStructure();renderChecklists();renderEvidence();save();
+renderProjects();renderStructure();renderEquipment();renderChecklists();renderTesting();renderIssues();renderEvidence();renderReports();save();
 </script>
 </body>
 </html>
